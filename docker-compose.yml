@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=agent
+      - POSTGRES_PASSWORD=agent
+      - POSTGRES_DB=agent_checkpoints
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agent_checkpoints"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    ports:
+      - "${PHOENIX_PORT:-6006}:6006"
+      - "${PHOENIX_GRPC_PORT:-4317}:4317"
+    environment:
+      - PHOENIX_WORKING_DIR=/phoenix
+      - PHOENIX_ENABLE_AUTH=false
+    volumes:
+      - phoenix_data:/phoenix
+    restart: unless-stopped
+
+  agent-api:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      phoenix:
+        condition: service_started
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - CHECKPOINT_DB_URL=postgresql://agent:agent@postgres:5432/agent_checkpoints
+      - TRACING_ENABLED=${TRACING_ENABLED:-true}
+      - PHOENIX_COLLECTOR_ENDPOINT=http://phoenix:6006/v1/traces
+      - PHOENIX_PROJECT_NAME=${PHOENIX_PROJECT_NAME:-tau2-retail-agent}
+      - AGENT_DOMAIN=${AGENT_DOMAIN:-retail}
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  phoenix_data:
