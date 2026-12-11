@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.ruff_cache/
+.tau2-data/
+dist/
+build/
+.checkpoints/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+eval_results/

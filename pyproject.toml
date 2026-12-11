@@ -1,0 +1,43 @@
+[project]
+name = "multi-step-autonomous-agent"
+version = "0.1.0"
+description = "Minimal LangGraph ReAct agent evaluated on tau2-bench (Retail)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "langgraph>=0.3.0",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "langgraph-checkpoint-postgres>=2.0.0",
+    "psycopg[binary,pool]>=3.2.0",
+    "langchain-core>=0.3.0",
+    "langchain-google-genai>=2.0.0",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "audioop-lts>=0.2.1; python_version >= '3.13'",
+    "mcp>=1.6.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "jsonschema>=4.20.0",
+    "arize-phoenix-otel>=0.8.0",
+    "openinference-instrumentation>=0.1.20",
+    "openinference-instrumentation-langchain>=0.1.30",
+    "opentelemetry-api>=1.28.0",
+    "opentelemetry-sdk>=1.28.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.28.0",
+    "tau2 @ git+https://github.com/sierra-research/tau2-bench.git",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent", "src/mcp_servers", "src/api", "src/evals"]
