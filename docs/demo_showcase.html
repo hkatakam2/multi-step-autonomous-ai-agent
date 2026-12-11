@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Step Autonomous AI Agent — Demo Showcase</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1a2340;
+      --border: #2a365c;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #60a5fa;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172042 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.7);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #233058;
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      color: var(--muted);
+      font-size: 0.86rem;
+      min-width: 64px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    main.deck {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1180px;
+      background: rgba(19, 26, 46, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 42px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    h1, h2 {
+      margin: 0 0 12px 0;
+      line-height: 1.18;
+    }
+
+    h1 { font-size: 2.25rem; }
+    h2 { font-size: 1.65rem; }
+
+    p.lead {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin: 0 0 22px 0;
+      max-width: 78ch;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 26px 0;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge.green { border-color: rgba(52, 211, 153, 0.45); color: var(--accent-2); }
+    .badge.blue { border-color: rgba(96, 165, 250, 0.45); color: var(--accent); }
+    .badge.amber { border-color: rgba(251, 191, 36, 0.45); color: var(--warn); }
+    .badge.purple { border-color: rgba(167, 139, 250, 0.45); color: var(--purple); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .cards-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px 0;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    ul.points {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    ul.points strong { color: var(--text); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background: rgba(11, 16, 32, 0.75);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #c7d2fe;
+    }
+
+    .shot-frame {
+      background: #090d1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .shot-frame img {
+      width: 100%;
+      max-height: 470px;
+      object-fit: contain;
+      border-radius: 8px;
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .shot-caption {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    table.metrics {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    table.metrics th, table.metrics td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+    }
+
+    table.metrics th {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    table.metrics td {
+      color: var(--muted);
+    }
+
+    .dot-nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 0 18px 0;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.2);
+    }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.92);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 940px) {
+      .grid-2, .grid-equal, .cards-4 { grid-template-columns: 1fr; }
+      .slide { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Multi-Step Autonomous AI Agent (<code>tau2-bench</code> Retail)</span>
+    </div>
+    <div class="nav-controls">
+      <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← Prev</button>
+      <span class="slide-counter" id="counter">1 / 8</span>
+      <button class="btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+    </div>
+  </header>
+
+  <main class="deck">
+    <!-- Slide 1: Overview -->
+    <section class="slide active">
+      <div class="eyebrow">Project Showcase</div>
+      <h1>Production-Style Guarded Autonomous Agent</h1>
+      <p class="lead">
+        A bounded ReAct agent evaluated on <strong>tau2-bench (Retail)</strong>, built to demonstrate how to ship autonomous tool-using agents with hard safety guardrails, human-in-the-loop (HITL) approval, durable PostgreSQL checkpointing, and OpenTelemetry trace visibility.
+      </p>
+      <div class="badges">
+        <span class="badge blue">LangGraph StateGraph</span>
+        <span class="badge purple">Stdio MCP Tool &amp; Policy Server</span>
+        <span class="badge amber">Deterministic Pre-Execution Guardrails</span>
+        <span class="badge green">PostgreSQL + SQLite Checkpointer</span>
+        <span class="badge blue">FastAPI + Swagger UI</span>
+        <span class="badge purple">Arize Phoenix / OpenInference</span>
+      </div>
+      <div class="cards-4">
+        <div class="card">
+          <h3>1. Bounded Loop</h3>
+          <p><code>agent → tool_gate → tools</code> graph capped at <code>max_steps</code> (default <code>12</code>) prevents runaway loops.</p>
+        </div>
+        <div class="card">
+          <h3>2. Code Guardrails</h3>
+          <p>Enforces schema validation, read-before-write preconditions, and duplicate-call circuit breakers.</p>
+        </div>
+        <div class="card">
+          <h3>3. HITL Sign-Off</h3>
+          <p>Any <code>irreversible</code> tool pauses via LangGraph <code>interrupt()</code> until an operator approves, rejects, or edits.</p>
+        </div>
+        <div class="card">
+          <h3>4. Full Observability</h3>
+          <p>Nested <code>AGENT</code>, <code>GUARDRAIL</code>, LLM, and <code>mcp.call_tool.*</code> spans correlated by <code>session.id</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Architecture -->
+    <section class="slide">
+      <div class="eyebrow">Architecture &amp; Control Flow</div>
+      <h2>Decoupled Runtime, Guardrail Gate &amp; Checkpointed HITL</h2>
+      <p class="lead">
+        The agent runtime (<code>src/agent/</code>) has zero direct dependency on <code>tau2</code>. All 16 retail tools and the domain policy (<code>tau2://retail/policy</code>) are served over stdio MCP and governed by <code>tool_gate</code>.
+      </p>
+      <div class="shot-frame" style="padding: 18px; margin-bottom: 18px;">
+        <svg viewBox="0 0 1060 270" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System Architecture Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa" />
+            </marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+            </marker>
+            <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" />
+            </marker>
+          </defs>
+          <!-- Nodes -->
+          <rect x="20" y="36" width="165" height="68" rx="10" fill="#1a2340" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="102" y="65" fill="#eef2ff" font-size="14" font-weight="700" text-anchor="middle">Client / Operator</text>
+          <text x="102" y="86" fill="#9aa7cc" font-size="11" text-anchor="middle">Swagger UI / REST API</text>
+
+          <rect x="225" y="36" width="175" height="68" rx="10" fill="#1a2340" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="312" y="65" fill="#eef2ff" font-size="14" font-weight="700" text-anchor="middle">FastAPI Service</text>
+          <text x="312" y="86" fill="#9aa7cc" font-size="11" text-anchor="middle">/runs &amp; /decision</text>
+
+          <rect x="445" y="22" width="320" height="96" rx="12" fill="#172042" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="605" y="47" fill="#fbbf24" font-size="13" font-weight="700" text-anchor="middle">LangGraph ReAct StateGraph</text>
+          <rect x="462" y="62" width="78" height="38" rx="7" fill="#0b1020" stroke="#60a5fa"/>
+          <text x="501" y="85" fill="#eef2ff" font-size="12" text-anchor="middle">agent</text>
+          <rect x="562" y="62" width="90" height="38" rx="7" fill="#0b1020" stroke="#fbbf24"/>
+          <text x="607" y="85" fill="#fbbf24" font-size="12" text-anchor="middle">tool_gate</text>
+          <rect x="674" y="62" width="74" height="38" rx="7" fill="#0b1020" stroke="#34d399"/>
+          <text x="711" y="85" fill="#34d399" font-size="12" text-anchor="middle">tools</text>
+          <line x1="540" y1="81" x2="560" y2="81" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="652" y1="81" x2="672" y2="81" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
+
+          <rect x="815" y="36" width="225" height="68" rx="10" fill="#1a2340" stroke="#34d399" stroke-width="1.5"/>
+          <text x="927" y="65" fill="#eef2ff" font-size="14" font-weight="700" text-anchor="middle">Stdio Retail MCP Server</text>
+          <text x="927" y="86" fill="#9aa7cc" font-size="11" text-anchor="middle">16 Tools + tau2://retail/policy</text>
+
+          <rect x="445" y="175" width="240" height="68" rx="10" fill="#1a2340" stroke="#34d399" stroke-width="1.5"/>
+          <text x="565" y="204" fill="#eef2ff" font-size="14" font-weight="700" text-anchor="middle">PostgreSQL Checkpointer</text>
+          <text x="565" y="225" fill="#9aa7cc" font-size="11" text-anchor="middle">interrupt() Pause / Resume State</text>
+
+          <rect x="740" y="175" width="300" height="68" rx="10" fill="#1a2340" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="890" y="204" fill="#eef2ff" font-size="14" font-weight="700" text-anchor="middle">Arize Phoenix (OTel / OpenInference)</text>
+          <text x="890" y="225" fill="#9aa7cc" font-size="11" text-anchor="middle">session.id = thread_id Trace Waterfalls</text>
+
+          <!-- Edges -->
+          <line x1="185" y1="70" x2="223" y2="70" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <line x1="400" y1="70" x2="443" y2="70" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <line x1="765" y1="70" x2="813" y2="70" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+          <line x1="565" y1="118" x2="565" y2="173" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+          <line x1="730" y1="118" x2="840" y2="173" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrowPurple)"/>
+          <line x1="355" y1="104" x2="738" y2="195" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrowPurple)"/>
+        </svg>
+      </div>
+      <div class="grid-equal">
+        <div class="card">
+          <h3>Pre-Execution Guardrail Rules (<code>tool_gate</code>)</h3>
+          <p><code>unknown_tool</code> → <code>schema_validation</code> → <code>missing_precondition</code> (must read order/user before mutating) → <code>duplicate_tool_call</code> circuit breaker (max 2 identical calls).</p>
+        </div>
+        <div class="card">
+          <h3>Risk-Tiered Tool Annotations</h3>
+          <p>Read/lookup tools (<code>get_order_details</code>, <code>find_user_id_by_name_zip</code>) run immediately; 7 write tools (e.g. <code>cancel_pending_order</code>) carry <code>risk_tier: "irreversible"</code> and require operator approval.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Swagger Health -->
+    <section class="slide">
+      <div class="eyebrow">Live Demo Step 1</div>
+      <h2>FastAPI Service &amp; PostgreSQL Checkpointer Readiness</h2>
+      <div class="grid-2">
+        <div>
+          <p class="lead">
+            Docker Compose brings up PostgreSQL, Arize Phoenix, and the FastAPI Agent API. On startup, the API connects to PostgreSQL and launches the stdio Retail MCP server.
+          </p>
+          <ul class="points">
+            <li><strong>Endpoint:</strong> <code>GET /health</code> returns HTTP <code>200</code> only after the MCP session and LangGraph graph are compiled.</li>
+            <li><strong>External Persistence:</strong> <code>checkpoint_backend: "postgres"</code> confirms <code>AsyncPostgresSaver</code> is active (with local SQLite fallback when <code>CHECKPOINT_DB_URL</code> is unset).</li>
+            <li><strong>Interactive Demo Surface:</strong> Operators and reviewers can inspect schemas and trigger full HITL workflows directly from <code>/docs</code>.</li>
+          </ul>
+        </div>
+        <div class="shot-frame">
+          <img src="screenshots/01_swagger_api_overview.png" alt="Swagger UI and Health Check" onclick="openLightbox(this.src)" />
+          <div class="shot-caption">Click screenshot to zoom — <code>GET /health</code> returning <code>checkpoint_backend: "postgres"</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: HITL Pause -->
+    <section class="slide">
+      <div class="eyebrow">Live Demo Step 2</div>
+      <h2>Guarded HITL Interrupt (<code>waiting_for_approval</code>)</h2>
+      <div class="grid-2">
+        <div>
+          <p class="lead">
+            When Fatima Anderson requests cancelling order <code>#W2974929</code>, the agent first executes read tools (<code>find_user_id_by_name_zip</code>, <code>get_order_details</code>) and verifies policy preconditions before proposing the mutation.
+          </p>
+          <ul class="points">
+            <li><strong>Precondition Enforced:</strong> <code>cancel_pending_order</code> is allowed past <code>missing_precondition</code> only because <code>get_order_details</code> already succeeded.</li>
+            <li><strong>Irreversible Gate:</strong> Seeing <code>risk_tier: "irreversible"</code>, <code>tool_gate</code> pauses execution via LangGraph <code>interrupt()</code> and checkpoints thread <code>e59787a760b24da899b0ce168f3a9f60</code>.</li>
+            <li><strong>PendingApproval Payload:</strong> The API returns <code>status: "waiting_for_approval"</code> with exact <code>tool_name</code>, <code>args</code>, and <code>rationale</code> before any write happens.</li>
+          </ul>
+        </div>
+        <div class="shot-frame">
+          <img src="screenshots/02_hitl_pause_waiting_approval.png" alt="HITL Pause Waiting for Approval" onclick="openLightbox(this.src)" />
+          <div class="shot-caption">Click screenshot to zoom — <code>POST /runs</code> paused at <code>waiting_for_approval</code> for <code>cancel_pending_order</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: HITL Approve -->
+    <section class="slide">
+      <div class="eyebrow">Live Demo Step 3</div>
+      <h2>Operator Sign-Off &amp; Resumed Execution</h2>
+      <div class="grid-2">
+        <div>
+          <p class="lead">
+            An operator reviews the pending payload and calls <code>POST /runs/{thread_id}/decision</code> with <code>approve</code>, <code>reject</code>, or <code>edit</code> (<code>edited_args</code>).
+          </p>
+          <ul class="points">
+            <li><strong>Stateless Resume:</strong> LangGraph loads the checkpointed thread from PostgreSQL via <code>Command(resume=...)</code> and executes <code>cancel_pending_order</code> over MCP.</li>
+            <li><strong>Audit Trail:</strong> <code>guardrail_events</code> records the operator decision and reason (<code>"Verified customer cancellation request"</code>).</li>
+            <li><strong>Verified Outcome:</strong> Order <code>#W2974929</code> is cancelled with a <code>$182.03</code> PayPal refund and <code>status: "completed"</code>.</li>
+          </ul>
+        </div>
+        <div class="shot-frame">
+          <img src="screenshots/03_hitl_approve_completed.png" alt="HITL Approve Completed" onclick="openLightbox(this.src)" />
+          <div class="shot-caption">Click screenshot to zoom — <code>POST /runs/{thread_id}/decision</code> completing order cancellation</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Phoenix List -->
+    <section class="slide">
+      <div class="eyebrow">Observability Step 1</div>
+      <h2>End-to-End Trace Correlation in Arize Phoenix</h2>
+      <div class="grid-2">
+        <div>
+          <p class="lead">
+            Every API run and HITL resume emits OpenTelemetry / OpenInference spans into the <code>tau2-retail-agent</code> project in Arize Phoenix.
+          </p>
+          <ul class="points">
+            <li><strong>Session Grouping:</strong> All turns and operator resumes for a conversation share <code>session.id = thread_id</code>.</li>
+            <li><strong>Trace Types:</strong> Distinct <code>agent.run</code> and <code>agent.resume</code> root spans track initial execution vs. post-approval completion.</li>
+            <li><strong>Production Triage:</strong> Operators filter directly by <code>agent.guardrail_triggered</code>, <code>agent.hitl_decision</code>, latency, and token metrics.</li>
+          </ul>
+        </div>
+        <div class="shot-frame">
+          <img src="screenshots/04_phoenix_traces_list.png" alt="Arize Phoenix Traces List" onclick="openLightbox(this.src)" />
+          <div class="shot-caption">Click screenshot to zoom — Arize Phoenix Traces view for <code>tau2-retail-agent</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Phoenix Waterfall Comparison -->
+    <section class="slide">
+      <div class="eyebrow">Observability Step 2</div>
+      <h2>Span Waterfalls: HITL Pause vs. Resumed Completion</h2>
+      <p class="lead" style="margin-bottom: 16px;">
+        Inspecting the nested spans reveals every LangGraph step, Gemini LLM call, guardrail check, and <code>mcp.call_tool.*</code> execution across the pause/resume lifecycle.
+      </p>
+      <div class="grid-equal">
+        <div class="shot-frame">
+          <img src="screenshots/05_phoenix_trace_detail_run.png" alt="Phoenix Trace Detail agent.run" onclick="openLightbox(this.src)" />
+          <div class="shot-caption"><strong><code>agent.run</code></strong> — LLM + MCP lookup spans ending at <code>waiting_for_approval</code></div>
+        </div>
+        <div class="shot-frame">
+          <img src="screenshots/06_phoenix_trace_detail_resume.png" alt="Phoenix Trace Detail agent.resume" onclick="openLightbox(this.src)" />
+          <div class="shot-caption"><strong><code>agent.resume</code></strong> — Approved <code>mcp.call_tool.cancel_pending_order</code> + final answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Verification & Tradeoffs -->
+    <section class="slide">
+      <div class="eyebrow">Engineering Rigor &amp; Verification</div>
+      <h2>Automated Test Coverage &amp; Design Tradeoffs</h2>
+      <div class="grid-equal">
+        <div class="card">
+          <h3>Verified Test Suite (<code>uv run pytest -v</code>)</h3>
+          <p style="margin-bottom: 10px;"><strong>37 passed in 50.52s</strong> across 6 test modules:</p>
+          <table class="metrics">
+            <thead>
+              <tr><th>Suite</th><th>Count</th><th>Scope</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>test_graph_smoke.py</code></td><td>3 passed</td><td>Policy loading, ReAct loop, <code>max_steps</code></td></tr>
+              <tr><td><code>test_mcp_integration.py</code></td><td>4 passed</td><td>Stdio MCP tools, errors, decoupling</td></tr>
+              <tr><td><code>test_guardrails_hitl_api.py</code></td><td>7 passed</td><td>Preconditions, schema, HITL approve/reject/edit</td></tr>
+              <tr><td><code>test_tracing.py</code></td><td>5 passed</td><td>OTel spans, <code>GUARDRAIL</code> &amp; <code>session.id</code></td></tr>
+              <tr><td><code>test_deployment_and_checkpointer.py</code></td><td>6 passed</td><td><code>/health</code>, SQLite fallback vs. Postgres</td></tr>
+              <tr><td><code>test_eval_harness.py</code></td><td>12 passed</td><td>DB/tool grading, escalation, <code>pass^k</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="card">
+            <h3>MCP Boundary vs. Direct Import</h3>
+            <p>Decouples the LangGraph runtime from <code>tau2-bench</code>; swapping domains (e.g. Airline) only swaps the stdio MCP server.</p>
+          </div>
+          <div class="card">
+            <h3>Code Guardrails vs. Prompt-Only Rules</h3>
+            <p>Deterministic <code>tool_gate</code> enforcement guarantees schema validity, preconditions, and duplicate-call circuit breaking regardless of LLM variance.</p>
+          </div>
+          <div class="card">
+            <h3>LangGraph <code>interrupt()</code> + Postgres vs. Temporal</h3>
+            <p>Zero extra workflow infra for sub-hour approvals and horizontal container scaling; upgrade to Temporal for multi-day SLAs or sagas.</p>
+          </div>
+          <div class="card">
+            <h3>Multi-Trial <code>pass^k</code> Evaluation</h3>
+            <p>Evaluates consistency across <code>k</code> independent trials per task rather than masking non-determinism with single-run <code>pass^1</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="dot-nav" id="dots"></div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Expanded Screenshot" />
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dots');
+    let current = 0;
+
+    slides.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'dot' + (idx === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+      btn.onclick = () => showSlide(idx);
+      dotsContainer.appendChild(btn);
+    });
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      Array.from(dotsContainer.children).forEach((d, i) => d.classList.toggle('active', i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+    }
+
+    function changeSlide(delta) {
+      showSlide(current + delta);
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+    });
+
+    showSlide(0);
+  </script>
+</body>
+</html>
