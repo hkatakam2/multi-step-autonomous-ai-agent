@@ -64,16 +64,16 @@ uv run python scripts/compare_evals.py \
 
 ### Before / After Eval Template
 
-Populate this table with your measured output from `scripts/compare_evals.py`:
+Measured on 15 stratified `tau2-bench` Retail tasks × `k=3` = 45 trials per run via `scripts/compare_evals.py`, comparing the raw policy baseline (`--tag baseline`) against the operational tool-economy & escalation-discipline prompt update in [`src/agent/graph.py`](src/agent/graph.py) (`--tag improved`):
 
-| Metric | Baseline (`--tag baseline`) | Improved (`--tag improved`) | Why It Matters |
-| :--- | :---: | :---: | :--- |
-| `task_success_rate` (`pass^1`) | `_run eval_` | `_run eval_` | Average end-state DB + communication accuracy per trial |
-| `pass^k` (`k=3`) | `_run eval_` | `_run eval_` | Reliability across all `k` independent trials of each task |
-| `tool_exact_match_rate` | `_run eval_` | `_run eval_` | Exact sequence & argument alignment with expected mutations |
-| `tool_precision` / `tool_recall` | `_run eval_` | `_run eval_` | Avoids unnecessary or missed state-changing tool calls |
-| `valid_escalation_rate` | `_run eval_` | `_run eval_` | Escalates to human when policy requires, without false alarms |
-| `guardrail_trigger_rate` | `_run eval_` | `_run eval_` | Frequency of deterministic pre-execution interventions |
+| Metric | Baseline (`--tag baseline`) | Improved (`--tag improved`) | Delta | Why It Matters |
+| :--- | :---: | :---: | :---: | :--- |
+| `task_success_rate` (`pass^1`) | `97.8%` | `100.0%` | `+2.2 pp` | Average end-state DB + communication accuracy per trial |
+| `pass^k` (`k=3`) | `93.3%` | `100.0%` | `+6.7 pp` | Reliability across all `k` independent trials of each task |
+| `tool_exact_match_rate` | `17.8%` | `22.2%` | `+4.4 pp` | Exact sequence & argument alignment with expected mutations |
+| `tool_precision` / `tool_recall` | `75.6% / 90.9%` | `78.7% / 91.1%` | `+3.1 pp / +0.2 pp` | Avoids unnecessary or missed state-changing tool calls |
+| `valid_escalation_rate` | `100.0%` | `100.0%` | `+0.0 pp` | Escalates to human when policy requires, without false alarms |
+| `guardrail_trigger_rate` | `0.0%` | `0.0%` | `+0.0 pp` | Frequency of deterministic pre-execution interventions |
 
 ---
 

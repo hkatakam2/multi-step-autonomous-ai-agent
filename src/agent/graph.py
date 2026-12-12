@@ -79,6 +79,12 @@ def _finalize_tool_results(
     }
 
 
+OPERATIONAL_GUIDANCE = """## Operational Guidelines
+- Minimize unnecessary tool calls: do not repeat lookups with identical arguments you already retrieved in this conversation, do not call `list_all_product_types` when you already have the relevant product ID from an order, and only call `calculate` when needed for non-trivial arithmetic.
+- Only inspect orders, users, or products directly relevant to the user's request.
+- When a user's request violates policy or requires an exception you cannot fulfill, explain the policy clearly and escalate via `transfer_to_human_agents` WITHOUT executing alternative state-changing mutations unless the user explicitly declines escalation and asks you to proceed with the policy-compliant alternative."""
+
+
 def build_agent_graph(
     llm: Any,
     tools: list[StructuredTool],
@@ -91,7 +97,10 @@ def build_agent_graph(
 ):
     """Build and compile a bounded, guarded ReAct StateGraph with HITL support."""
     llm_with_tools = llm.bind_tools(tools)
-    system_message = SystemMessage(content=policy)
+    system_prompt = (
+        f"{policy}\n\n{OPERATIONAL_GUIDANCE}" if policy.strip() else OPERATIONAL_GUIDANCE
+    )
+    system_message = SystemMessage(content=system_prompt)
     tools_by_name = {tool.name: tool for tool in tools}
 
     def agent_node(state: AgentState) -> dict[str, Any]:
